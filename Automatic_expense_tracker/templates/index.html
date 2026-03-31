@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Expense Tracker</title>
+
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card {
+            width: 520px;
+            background: #ffffff;
+            padding: 35px;
+            border-radius: 14px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        p.subtitle {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #5566d8;
+        }
+
+        .result {
+            margin-top: 25px;
+            background: #f0f8f4;
+            padding: 18px;
+            border-radius: 10px;
+            border-left: 5px solid #28a745;
+        }
+
+        .result p {
+            margin: 6px 0;
+            font-size: 15px;
+        }
+
+        .actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .dashboard-btn {
+            background: #28a745;
+        }
+
+        .dashboard-btn:hover {
+            background: #218838;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+        }
+
+        .top-actions {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            display: flex;
+            gap: 12px;
+            z-index: 10;
+        }
+
+        .btn-dashboard {
+            background: #28a745;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .btn-dashboard:hover {
+            background: #218838;
+        }
+
+        .btn-logout {
+            background: #dc3545;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .btn-logout:hover {
+            background: #c82333;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="top-actions">
+    <a href="/dashboard" class="btn-dashboard">📊 View Dashboard</a>
+    <a href="/logout" class="btn-logout">Logout</a>
+</div>
+
+
+<div class="card">
+    <h2>Expense Tracker</h2>
+    <p class="subtitle">Add your expense and get smart category prediction</p>
+
+    <form method="POST" action="/predict">
+        <input type="text" name="description" placeholder="Expense description (e.g. Bus fare)" required>
+        <input type="number" name="amount" placeholder="Amount (₹)" required>
+        <button type="submit">Predict Category</button>
+    </form>
+
+    {% if category %}
+    <div class="result">
+        <p><b>Predicted Category:</b> {{ category }}</p>
+        <p><b>Confidence:</b> {{ confidence }}</p>
+
+        <div class="actions">
+            <a href="/dashboard" style="flex:1">
+                <button class="dashboard-btn" type="button">View Dashboard</button>
+            </a>
+            <a href="/logout" style="flex:1">
+                <button class="logout-btn" type="button">Logout</button>
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+</body>
+</html>
