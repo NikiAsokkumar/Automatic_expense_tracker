@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Expense Analytics Dashboard</title>
+
+<style>
+body {
+    font-family: "Segoe UI", sans-serif;
+    margin: 0;
+    background: linear-gradient(135deg, #f3f5ff, #fceeff);
+    color: #2b2f4c;
+}
+header { padding:20px 30px; background:#fff; border-bottom:1px solid #ddd; }
+.container { padding:25px 30px; }
+a { color:#5b6cff; margin-right:20px; text-decoration:none; }
+
+.filters, .table-card, .card {
+    background:#fff; padding:20px; border-radius:12px;
+    box-shadow:0 6px 15px rgba(0,0,0,0.05);
+    margin-top:20px;
+}
+
+.filters { display:flex; gap:10px; flex-wrap:wrap; }
+
+table { width:100%; border-collapse:collapse; margin-top:15px; }
+th { background:#f1f3ff; padding:12px; text-align:left; }
+td { padding:12px; border-bottom:1px solid #eee; }
+
+.btn-edit { background:#ffc107; border:none; padding:6px 10px; border-radius:5px; }
+.btn-delete { background:#dc3545; color:#fff; border:none; padding:6px 10px; border-radius:5px; }
+.btn-add { background:#28a745; color:#fff; border:none; padding:10px 16px; border-radius:6px; }
+
+.grid { display:grid; grid-template-columns:2fr 1fr; gap:25px; margin-top:25px; }
+
+/* MODAL */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(30, 40, 80, 0.35);
+    backdrop-filter: blur(6px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;              /* 🔑 prevents corner touch */
+    box-sizing: border-box;
+}
+
+.modal-box {
+    width: 100%;
+    max-width: 520px;           /* 🔑 this is the key */
+    background: linear-gradient(135deg, #ffffff, #f3f6ff);
+    padding: 28px;
+    border-radius: 20px;
+    box-shadow: 0 25px 60px rgba(40, 60, 120, 0.25);
+    box-sizing: border-box;
+    animation: popupFade 0.25s ease;
+}
+
+@keyframes popupFade {
+    from {
+        transform: scale(0.95);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.modal-box h3 {
+    margin-bottom: 20px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #3f51d1;
+    text-align: center;
+}
+
+.modal-box input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    border-radius: 10px;
+    border: 1px solid #ccd5ff;
+    font-size: 15px;
+    background: #ffffff;
+    transition: all 0.2s ease;
+}
+
+.modal-box input:focus {
+    outline: none;
+    border-color: #5b6cff;
+    box-shadow: 0 0 0 3px rgba(91, 108, 255, 0.2);
+}
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.modal-actions button {
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.modal-actions button:first-child {
+    background: #f1f3ff;
+    color: #3f51d1;
+}
+
+.modal-actions button:first-child:hover {
+    background: #e4e8ff;
+}
+
+.modal-actions .btn-add {
+    background: linear-gradient(135deg, #5b6cff, #3f51d1);
+    color: #fff;
+}
+
+.modal-actions .btn-add:hover {
+    opacity: 0.9;
+}
+
+
+/* ===== DASHBOARD HEADER ===== */
+.dash-header {
+    text-align: center;
+    padding: 45px 20px;
+    background: linear-gradient(135deg, #e8ecff, #f7eaff);
+    border-bottom: 1px solid #e0e4ff;
+}
+
+.dash-title {
+    margin: 0;
+    font-size: 36px;
+    font-weight: 700;
+    color: #2b2f4c;
+}
+
+.dash-subtitle {
+    margin-top: 10px;
+    font-size: 18px;
+    color: #6a6fdc;
+}
+
+/* ===== PAGE BACKGROUND ===== */
+body {
+    background: #f2f4fb;   /* ❌ pure white avoid */
+}
+
+/* ===== CARDS ===== */
+.card,
+.table-card,
+.filters {
+    background: #f9faff;
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(80, 90, 180, 0.08);
+}
+
+/* ===== TABLE ===== */
+th {
+    background: #eef1ff;
+    color: #2c3160;
+    font-weight: 600;
+}
+
+td {
+    color: #333;
+}
+
+/* ===== BUTTONS ===== */
+.btn-edit {
+    background: #ffbe0b;
+    color: #222;
+    font-weight: 600;
+}
+
+.btn-delete {
+    background: #e63946;
+}
+
+.btn-add {
+    background: #2a9d8f;
+}
+
+/* ===== CHART TITLES ===== */
+.card h3 {
+    color: #2b2f4c;
+    font-weight: 600;
+}
+
+/* ===== HEADER ===== */
+header {
+    text-align: center;
+    padding: 40px 20px;
+    background: linear-gradient(135deg, #e8f0ff, #f2f6ff);
+    border-bottom: 1px solid #dde4ff;
+}
+
+header h2 {
+    margin: 0;
+    font-size: 34px;
+    font-weight: 700;
+    color: #2b3a67;
+    letter-spacing: 0.5px;
+}
+
+header p {
+    margin-top: 10px;
+    font-size: 20px;
+    color: #4c5fd5;
+    font-weight: 500;
+}
+
+/* ===== TOP RIGHT ACTIONS ===== */
+.top-actions {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    display: flex;
+    gap: 15px;
+    z-index: 10;
+}
+
+.link-btn {
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #eef1ff;
+    color: #3f51d1;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+.link-btn:hover {
+    background: #dfe4ff;
+}
+
+.link-btn.logout {
+    background: #ffecec;
+    color: #c62828;
+}
+
+.link-btn.logout:hover {
+    background: #ffdada;
+}
+
+/* ===== FILTER BAR ===== */
+.filters {
+    background: linear-gradient(135deg, #eef1ff, #f8ecff);
+    padding: 18px;
+    border-radius: 16px;
+    gap: 12px;
+}
+
+.filters select {
+    background: #ffffff;
+    border: 1px solid #d6dcff;
+    padding: 8px 12px;
+    border-radius: 10px;
+}
+
+.filters button {
+    background: linear-gradient(135deg, #6a6fdc, #8b5cf6);
+    color: #fff;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-weight: 500;
+}
+.filters button:hover {
+    opacity: 0.9;
+}
+
+/* ===== CARDS ===== */
+.card, .table-card {
+    background: #f9fbff;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+}
+
+/* ===== TABLE HOVER EFFECT ===== */
+table tbody tr {
+    transition: background 0.25s ease, transform 0.15s ease;
+}
+
+table tbody tr:hover {
+    background: #eef1ff;
+    transform: scale(1.01);
+}
+
+table tbody tr:hover td {
+    color: #2b2f4c;
+}
+
+/* Buttons pop on hover */
+.btn-edit {
+    background: #ffbe0b;
+    color: #2b2f4c;
+    font-weight: 600;
+}
+
+.btn-edit:hover {
+    background: #ffb000;
+}
+
+.btn-delete {
+    background: #e63946;
+}
+
+.btn-delete:hover {
+    background: #d63c4c;
+}
+
+/* ===== GLOBAL BACKGROUND ===== */
+body {
+    background: linear-gradient(135deg, #f6f8ff, #fdf2f8);
+    color: #2b2f4c;
+    font-family: "Segoe UI", sans-serif;
+}
+
+/* ===== HEADER ===== */
+header {
+    background: linear-gradient(135deg, #f1f4ff, #e7ecff);
+    text-align: center;
+    padding: 45px 20px;
+}
+
+header h2 {
+    font-size: 36px;
+    font-weight: 700;
+    color: #2b2f4c;
+}
+
+header p {
+    font-size: 22px;
+    margin-top: 8px;
+    color: #4f5bd5;
+}
+
+/* ===== CARDS ===== */
+.card,
+.table-card,
+.filters {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(80, 90, 180, 0.12);
+}
+
+/* ===== FILTER BAR ===== */
+.filters {
+    background: #f0f4ff;
+    border-radius: 16px;
+    padding: 18px;
+}
+
+.filters select {
+    background: #ffffff;
+}
+
+.filters button {
+    background: #4f5bd5;
+    color: #fff;
+}
+
+.filters button:hover {
+    background: #3f4bc0;
+}
+
+/* ===== ADD EXPENSE BUTTON ===== */
+.btn-add {
+    background: linear-gradient(135deg, #2bb0a6, #38bdf8);
+    color: #fff;
+    font-weight: 600;
+}
+
+.btn-add:hover {
+    background: #249a91;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(12px);
+    border-radius: 22px;
+    box-shadow: 0 18px 40px rgba(80, 90, 200, 0.18);
+    padding: 26px;
+}
+
+/* Chart titles */
+.card h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #2b2f4c;
+    margin-bottom: 15px;
+}
+.income-box {
+    background: rgba(255,255,255,0.9);
+    backdrop-filter: blur(10px);
+    padding: 18px;
+    border-radius: 16px;
+    width: 300px;
+
+    box-shadow: 0 12px 30px rgba(80, 90, 180, 0.15);
+}
+
+.income-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.income-row input {
+    flex: 1;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #cdd6ff;
+}
+
+.income-row button {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: none;
+    background: #6a7cff;
+    color: white;
+    cursor: pointer;
+}
+
+.income-summary p {
+    margin: 6px 0;
+    font-size: 15px;
+    color: #2b2f4c;
+}
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.pagination button {
+    border: none;
+    background: #eef1ff;
+    color: #3f51d1;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pagination button.active {
+    background: #4f5bd5;
+    color: #fff;
+}
+
+.pagination button:hover {
+    background: #dfe4ff;
+}
+
+
+</style>
+</head>
+
+<body>
+
+<header class="dash-header">
+    <h1 class="dash-title">Expense Analytics Dashboard</h1>
+    <p class="dash-subtitle">Hi, {{ username }} 👋</p>
+</header>
+
+<div class="container">
+<div class="top-actions">
+    <a href="/predict" class="link-btn">← Back to Expense</a>
+    <a href="/logout" class="link-btn logout">Logout</a>
+</div>
+
+<div class="filters">
+    <select id="year"></select>
+    <select id="view"><option value="monthly">Monthly</option><option value="weekly">Weekly</option></select>
+    <select id="month">
+        <option value="01">Jan</option><option value="02">Feb</option>
+        <option value="03">Mar</option><option value="04">Apr</option>
+        <option value="05">May</option><option value="06">Jun</option>
+        <option value="07">Jul</option><option value="08">Aug</option>
+        <option value="09">Sep</option><option value="10">Oct</option>
+        <option value="11">Nov</option><option value="12">Dec</option>
+    </select>
+    <select id="week">
+        <option value="1">Week 1</option>
+        <option value="2">Week 2</option>
+        <option value="3">Week 3</option>
+        <option value="4">Week 4</option>
+    </select>
+    <button id="applyBtn">Apply</button>
+</div>
+
+<div class="table-card">
+<h3>Expense Entries</h3>
+
+<table>
+<thead>
+<tr>
+<th>Date</th><th>Description</th><th>Amount</th>
+<th>Category</th><th>Edit</th><th>Delete</th>
+</tr>
+</thead>
+<tbody id="expenseTable"></tbody>
+</table>
+
+<div style="text-align:right;margin-top:15px;">
+<button type="button" class="btn-add" onclick="openAddModal()">+ Add Expense</button>
+</div>
+<div id="pagination" class="pagination"></div>
+</div>
+
+<div style="
+    display:flex;
+    justify-content:flex-end;
+    margin-top:15px;
+">
+    <div class="income-box">
+        <div class="income-row">
+            <label>Monthly Income</label>
+            <input
+                type="number"
+                id="incomeInput"
+                placeholder="Enter income"
+            />
+            <button onclick="saveIncome()">Save</button>
+        </div>
+
+        <div class="income-summary">
+            <p>Total Income : <strong id="totalIncomeText">Rs. 0</strong></p>
+            <p>Balance : <strong id="balanceText">Rs. 0</strong></p>
+        </div>
+    </div>
+</div>
+
+
+<div class="grid">
+    <div class="card">
+        <h3>Total Expense</h3>
+        <div style="height:300px; display:flex; align-items:center; justify-content:center;">
+            <canvas id="barChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Category Distribution</h3>
+        <canvas id="pieChart"></canvas>
+    </div>
+</div>
+
+<!-- ========================= -->
+<!-- BUDGET vs SPENT (NEW UI) -->
+<!-- ========================= -->
+<div class="card" style="margin-top:25px; position:relative;">
+
+    <h3>Budget vs Spent</h3>
+
+    <!-- 🔵 BUDGET CONTROL (TOP RIGHT) -->
+    <div style="
+        position:absolute;
+        top:20px;
+        right:25px;
+        display:flex;
+        gap:8px;
+        align-items:center;
+    ">
+        <input
+            type="number"
+            id="budgetInput"
+            placeholder="Set budget"
+            style="
+                width:140px;
+                padding:6px 10px;
+                border-radius:8px;
+                border:1px solid #cdd6ff;
+            "
+        />
+        <button
+            onclick="saveBudget()"
+            style="
+                padding:6px 12px;
+                border-radius:8px;
+                border:none;
+                background:#4dabf7;
+                color:#fff;
+                cursor:pointer;
+            "
+        >
+            Save
+        </button>
+    </div>
+
+    <div style="height:320px; display:flex; align-items:center; justify-content:center;">
+        <canvas id="budgetChart"></canvas>
+    </div>
+    
+    <div id="budgetInfoText"
+     style="
+        text-align:center;
+        margin-top:10px;
+        font-weight:600;
+        color:#2b2f4c;
+        display:none;
+     ">
+    </div>
+
+</div>
+
+
+<!-- ADD / EDIT MODAL -->
+<!-- MODAL -->
+<div class="modal" id="expenseModal">
+  <div class="modal-box">
+
+    <h3 id="modalTitle">Add Your Expense</h3>
+    
+    <!-- ✅ DATE INPUT (ADD THIS LINE) -->
+    <input type="date" id="dateInput">
+    <input id="descInput" placeholder="Description">
+    <input id="amtInput" type="number" placeholder="Amount">
+
+    <div class="modal-actions">
+      <button type="button" onclick="closeModal()">Cancel</button>
+      <button type="button" class="btn-add" onclick="saveExpense()">Save</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div class="modal" id="deleteModal">
+  <div class="modal-box">
+    <h3>Delete Expense</h3>
+    <p>Are you sure you want to delete this expense?</p>
+
+    <div class="modal-actions">
+      <button type="button" onclick="closeDeleteModal()">Cancel</button>
+      <button type="button" class="btn-delete" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@1.4.0"></script>
+<script src="/static/js/dashboard.js"></script>
+
+</body>
+</html>
+<!-- jlka -->
